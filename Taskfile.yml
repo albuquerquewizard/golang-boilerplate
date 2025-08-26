@@ -1,0 +1,149 @@
+version: '3'
+
+# Go Boilerplate Taskfile
+# Simple commands to help you develop faster
+# Run 'task --list-all' to see all available commands
+
+vars:
+  BOILERPLATE_DB_DSN: '{{.BOILERPLATE_DB_DSN | default ""}}'
+
+tasks:
+  help:
+    desc: Show all available commands
+    cmds:
+    - echo "🚀 Go Boilerplate - Available Commands"
+    - echo "======================================"
+    - task --list-all
+    silent: true
+
+  # =============================================================================
+  # DEVELOPMENT COMMANDS
+  # =============================================================================
+
+  run:
+    desc: Run the application locally
+    cmds:
+    - echo "🚀 Starting Go Boilerplate..."
+    - go run ./cmd/go-boilerplate
+
+  build:
+    desc: Build the application for production
+    cmds:
+    - echo "🔨 Building Go Boilerplate..."
+    - mkdir -p bin
+    - go build -o bin/app ./cmd/go-boilerplate
+    - echo "✅ Build complete: bin/app"
+
+  test:
+    desc: Run all tests
+    cmds:
+    - echo "🧪 Running tests..."
+    - go test ./...
+    - echo "✅ Tests complete"
+
+  tidy:
+    desc: Format code and clean up dependencies
+    cmds:
+    - echo "✨ Formatting Go code..."
+    - go fmt ./...
+    - echo "📦 Tidying module dependencies..."
+    - go mod tidy
+    - echo "✅ Code cleanup complete"
+
+  # =============================================================================
+  # DOCKER COMMANDS
+  # =============================================================================
+
+  docker:build:
+    desc: Build production Docker image
+    cmds:
+    - echo "🐳 Building production Docker image..."
+    - docker build -f ./docker/Dockerfile -t go-boilerplate:latest .
+
+  docker:dev:
+    desc: Build development Docker image
+    cmds:
+    - echo "🐳 Building development Docker image..."
+    - docker build -f ./docker/Dockerfile.dev -t go-boilerplate:dev .
+
+  docker:compose:
+    desc: Start all services with docker-compose
+    cmds:
+    - echo "🐳 Starting services with docker-compose..."
+    - cd docker && docker-compose up -d
+    - echo "✅ Services started"
+    - echo "📡 Application available at http://localhost:8080"
+
+  docker:compose:down:
+    desc: Stop all docker-compose services
+    cmds:
+    - echo "🛑 Stopping docker-compose services..."
+    - cd docker && docker-compose down
+    - echo "✅ Services stopped"
+
+  # =============================================================================
+  # DATABASE COMMANDS
+  # =============================================================================
+
+  db:migrate:
+    desc: Run database migrations (auto-migrate with GORM)
+    cmds:
+    - echo "🔄 Running database migrations..."
+    - echo "Note: This boilerplate uses GORM auto-migration"
+    - echo "Just run the application and tables will be created automatically"
+    - echo "To add new models, edit internal/models/models.go"
+
+  db:seed:
+    desc: Seed database with sample data
+    cmds:
+    - echo "🌱 Seeding database..."
+    - echo "Note: Edit internal/models/models.go to add sample data"
+    - echo "Then run the application to seed the database"
+
+  # =============================================================================
+  # UTILITY COMMANDS
+  # =============================================================================
+
+  clean:
+    desc: Clean build artifacts and temporary files
+    cmds:
+    - echo "🧹 Cleaning build artifacts..."
+    - rm -rf bin/
+    - go clean
+    - echo "✅ Clean complete"
+
+  deps:
+    desc: Install and verify all dependencies
+    cmds:
+    - echo "📦 Installing dependencies..."
+    - go mod download
+    - go mod verify
+    - echo "✅ Dependencies ready"
+
+  # =============================================================================
+  # QUICK START COMMANDS
+  # =============================================================================
+
+  setup:
+    desc: Quick setup for new projects
+    cmds:
+    - echo "🔧 Setting up Go Boilerplate..."
+    - echo "📦 Installing dependencies..."
+    - go mod tidy
+    - echo "✅ Setup complete!"
+    - echo "Next steps:"
+    - echo "1. Copy env.example to .env and edit database settings"
+    - echo "2. Start PostgreSQL"
+    - echo "3. Run: task run"
+
+  dev:
+    desc: Start development mode (requires air for hot reload)
+    cmds:
+    - |
+      if command -v air > /dev/null; then
+        echo "🔥 Starting development server with hot reload..."
+        air
+      else
+        echo "❌ Air not installed. Install with: go install github.com/cosmtrek/air@latest"
+        echo "💡 Or run 'task run' for regular development"
+      fi
